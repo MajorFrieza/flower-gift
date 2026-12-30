@@ -55,9 +55,6 @@ $('packet').onclick = () => {
   const box = $('packet').getBoundingClientRect();
   $('seal').classList.add('open');
   document.body.classList.remove('sealed');
-  if (song) {
-    music.set(true);
-  }
   sealedGift = null;
   plantGarden();
   growStart = time + (reducedMotion ? 0 : 0.9);
@@ -77,6 +74,10 @@ $('packet').onclick = () => {
     }
   }
   setNight(dark ? 1 : 0);
+  // After the sky is set, so a night gift starts with the night tune.
+  if (song) {
+    music.set(true);
+  }
   setTimeout(() => ($('seal').hidden = true), 1500);
 };
 
