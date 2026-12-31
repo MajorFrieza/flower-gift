@@ -104,6 +104,11 @@ const music = {
   start() {
     const Audio = self.AudioContext || self.webkitAudioContext;
     if (!Audio) return false;
+    // iPhones treat web music like a ringtone and mute it in silent mode. This asks
+    // for it to be treated like a music player instead.
+    if (navigator.audioSession) {
+      navigator.audioSession.type = 'playback';
+    }
     if (!this.ctx) {
       const x = (this.ctx = new Audio());
       const out = x.createGain();
