@@ -15,6 +15,7 @@ let letterPicks = []; // [species, colour] for each letter chosen by hand
 let letterStyles = []; // one style for each letter, see STYLES in flowers.js
 let backgroundIndex = 0; // see BACKGROUNDS
 let occasionIndex = 0; // see OCCASIONS
+let songIndex = 0; // see SONGS in music.js
 let selectedLetter = -1; // letter being edited in the flower picker, -1 means all
 let sealedGift = null; // { dark } while a seed packet waits to be opened
 

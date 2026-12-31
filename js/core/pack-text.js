@@ -101,6 +101,8 @@ function createBitReader(bits) {
     return bits.slice(position - length, position);
   };
   const number = (length) => parseInt(take(length), 2);
+  /** For parts that were added later, which older links do not have. */
+  const numberOrZero = (length) => (position + length > bits.length ? 0 : number(length));
   const text = () => {
     let result = '';
     for (;;) {
@@ -111,5 +113,5 @@ function createBitReader(bits) {
       result += entry === OTHER ? String.fromCodePoint(number(number(1) ? 21 : 16)) : entry;
     }
   };
-  return { number, text };
+  return { number, numberOrZero, text };
 }

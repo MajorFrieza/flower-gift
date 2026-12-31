@@ -11,7 +11,8 @@
  *     background and occasion                            4 bits each
  *     styles                                             a list with 2 bits for each letter
  *   flowers chosen by hand                               a list with 4 bits for the flower and 3 for the colour
- * A list starts with its length, in 4 bits.
+ *   the song                                             3 bits, left out for the first song
+ * A list starts with its length, in 4 bits. Bits missing at the end count as 0.
  *
  * Older links start with #h (base 64), #f (base 32) or #g (hexadecimal) and hold lines
  * of text. In #h the lines are the name, flags, message, look and flowers. In #f and #g
@@ -90,6 +91,7 @@ function encodeGarden() {
   );
   while (picks.at(-1) === NOT_CHOSEN) picks.pop();
   bits += list(picks, (pick) => toBits(pick, 7));
+  if (songIndex) bits += toBits(songIndex, 3);
 
   return 'j' + bitsToCode(bits);
 }
@@ -121,6 +123,7 @@ function decodePackedGarden(code) {
     const colour = pick & 7;
     return species < FLOWER_NAMES.length && colour < COLOURS.length ? [species, colour] : null;
   });
+  const song = read.numberOrZero(3);
   return {
     name: name.slice(0, 14),
     message: note === null ? suggestedNoteFor(occasion, linkLanguage) : note.slice(0, 90),
@@ -131,6 +134,7 @@ function decodePackedGarden(code) {
     isNight,
     isSunset,
     language: linkLanguage,
+    song: SONGS[song] ? song : 0,
   };
 }
 
@@ -191,6 +195,7 @@ function openLinkedGarden() {
   $('msg').value = garden.message;
   letterPicks = garden.picks;
   letterStyles = garden.styles;
+  songIndex = garden.song || 0; // older links have no song
   applyTheme(garden.background, garden.occasion);
   if (garden.language !== language) {
     setLanguage(garden.language);

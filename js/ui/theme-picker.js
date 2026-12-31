@@ -1,5 +1,5 @@
 /*
- * The "Theme" panel: choose a background and an occasion.
+ * The "Theme" panel: choose a background, an occasion and the music.
  */
 
 const DEFAULT_NOTE = 'Every letter grows its own flower.';
@@ -57,6 +57,17 @@ function renderThemePicker() {
     fillButton: (button, item, i) =>
       button.append(createThemeThumb(backgroundIndex, i), translate(item.name)),
     onPick: (i) => chooseTheme(backgroundIndex, i),
+  });
+  fillStrip({
+    id: 'songs',
+    items: SONGS,
+    active: songIndex,
+    fillButton: (button, item) => button.append('♪ ' + item.name),
+    onPick: (i) => {
+      songIndex = i;
+      music.set(true); // play it from the start, to hear what it is like
+      renderThemePicker();
+    },
   });
 }
 

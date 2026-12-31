@@ -39,7 +39,7 @@ Taken from the live site. Select an image to see it at full size.
 - 6 backgrounds: lake, rainforest, beach, kampung, city and mountain.
 - Occasions for Raya, Lunar New Year, birthdays and convocation, each with a suggested message, plus falling petals.
 - Tap a flower to scatter its petals, swipe to make wind, and pull the sun down for night.
-- Original music that follows the letters of the name, with one tune for day and another for night.
+- Three original songs that follow the letters of the name: Petal Waltz (slow and bittersweet), Sprout Parade (a bouncy adventure) and Dandelion Sky (soaring and full of wonder). Each has a tune for day and another for night.
 
 ### Send it as a gift
 
@@ -101,7 +101,7 @@ The scripts load in order at the bottom of `index.html`, and each one starts wit
 
 - **The link is the database.** The name, message and choices are packed into the part of the link after `#`, which browsers never send to the server. Gardens stay private to whoever has the link, and there is nothing to store or maintain. The trade-off is that a long message makes a longer link.
 - **Shorter links without breaking old ones.** Common letters and words, in English and Malay, take fewer bits than rare ones, and suggested messages are left out. A simple garden went from 115 characters to 51, and one with a theme, a message and 12 hand-picked flowers from 164 to 103. Each format starts with its own letter, so every link already shared still opens.
-- **Music without audio files.** Piano, strings, a cello and a wordless voice are all made from simple waves with the Web Audio API. Each letter helps choose the next note from the chord that is playing, within a small step of the last one, so every name gets its own melody and still sounds in tune.
+- **Music without audio files.** Piano, marimba, strings, a cello and a wordless voice are all made from simple waves with the Web Audio API. Each letter helps choose the next note from the chord that is playing, within a small step of the last one, so every name gets its own melody and still sounds in tune.
 - **Sound that starts at the right moment.** Browsers block sound until someone touches the page. Opening the seed packet is that touch, so the music begins as the flowers start to grow.
 - **The same input gives the same garden.** Positions and shapes come from repeatable random numbers, so the person opening a gift sees the garden that was made for them.
 - **Plain scripts instead of modules.** The page works when `index.html` is opened straight from a folder, which browsers don't allow with JavaScript modules.

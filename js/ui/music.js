@@ -1,7 +1,10 @@
 /*
- * A bittersweet waltz made from the name. A slow piano starts alone, a soft voice
- * without words joins in, and strings and a cello lift the melody to its high point
- * before it settles and repeats. Each letter helps pick the notes of the melody.
+ * Music made from the name. Each letter helps pick the notes of the melody, so every
+ * name sounds different. There are three songs, each with a tune for day and for night:
+ *
+ *   Petal Waltz     bittersweet: a slow piano, then a soft voice, strings and a cello
+ *   Sprout Parade   a bouncy adventure: marimba and music box, then a flute and strings
+ *   Dandelion Sky   full of wonder: a flowing piano that lifts off with strings and voices
  */
 
 // Notes are numbered like piano keys: 60 is middle C, and 12 more is an octave up.
@@ -15,12 +18,17 @@ const C_MAJOR = { bass: 48, notes: [52, 55, 60, 64, 67] };
 const E_MAJOR = { bass: 40, notes: [52, 56, 59, 64, 68] }; // pulls back towards A minor
 const C_OVER_E = { ...C_MAJOR, bass: 40 };
 
-const STEPS_PER_BAR = 6; // three beats of two steps each: a waltz
 const BIGGEST_STEP = 5; // how far the melody may move at once
 const HALL_SECONDS = 2; // how long the echo of the hall lasts
 
+// The tones inside one piano note: [how many times the pitch, how loud].
+const FULL_PIANO = [[1, 1], [2, 0.4], [3, 0.15], [4, 0.08]];
+const SOFT_PIANO = [[1, 1], [2, 0.35]]; // for background notes, to keep phones cool
+const MARIMBA = [[1, 1], [4, 0.16]];
+const MUSIC_BOX = [[1, 1], [2, 0.3], [4, 0.12]];
+
 /*
- * Every list of twelve has one entry for each bar. The tune repeats after the last bar.
+ * chords, shape, loudness and rhythms have one entry for each bar. The tune repeats after the last bar.
  *
  * chords      the harmony
  * shape       the height the melody aims for
@@ -28,12 +36,25 @@ const HALL_SECONDS = 2; // how long the echo of the hall lasts
  * rhythms     the steps where melody notes play
  * voice       the bars where a voice sings the melody
  * cello       the bars where a cello plays the melody too, one octave lower
- * patterns    two piano patterns that take turns: which chord note plays on each step, or null for silence
+ * patterns    two patterns that take turns: which chord note plays on each step, or null for silence.
+ *             Their length is the number of steps in a bar
+ * bassSteps   the steps where the bass plays
+ * backing     the instrument that plays the patterns: its tones, and how many seconds a note lasts
+ * lead        the instrument that plays the melody
+ * leadBehind  the same, while a voice sings the melody
  * stepTime    seconds for each step
  * range       lowest and highest melody note
  * brightness  higher lets more sparkle through
  */
-const DAY_TUNE = {
+const WALTZ_SOUND = {
+  bassSteps: [0],
+  bassLength: 4,
+  backing: { tones: SOFT_PIANO, length: 1.8 },
+  lead: { tones: FULL_PIANO, length: 3.5 },
+  leadBehind: { tones: SOFT_PIANO, length: 2 },
+};
+const WALTZ_DAY = {
+  ...WALTZ_SOUND,
   // Bittersweet at first, then it opens up and comes home to C major.
   chords: [
     A_MINOR, F_MAJOR_7, C_OVER_E, G_MAJOR,
@@ -51,11 +72,12 @@ const DAY_TUNE = {
   ],
   stepTime: 0.32,
   range: [67, 79],
-  pianoVolume: 0.085,
+  backingVolume: 0.085,
   stringVolume: 0.02,
   brightness: 2800,
 };
-const NIGHT_TUNE = {
+const WALTZ_NIGHT = {
+  ...WALTZ_SOUND,
   // Lonelier and slower, with an aching E major at the end of the first and last lines.
   chords: [
     A_MINOR, F_MAJOR_7, D_MINOR_7, E_MAJOR,
@@ -73,14 +95,139 @@ const NIGHT_TUNE = {
   ],
   stepTime: 0.38,
   range: [67, 79],
-  pianoVolume: 0.08,
+  backingVolume: 0.08,
   stringVolume: 0.024,
   brightness: 2000,
 };
 
-// The tones inside one piano note: [how many times the pitch, how loud].
-const FULL_PIANO = [[1, 1], [2, 0.4], [3, 0.15], [4, 0.08]];
-const SOFT_PIANO = [[1, 1], [2, 0.35]]; // for background notes, to keep phones cool
+const PARADE_SOUND = {
+  bassLength: 0.9,
+  backing: { tones: MARIMBA, length: 0.5 },
+  lead: { tones: MUSIC_BOX, length: 1.1 },
+  leadBehind: { tones: MUSIC_BOX, length: 0.8 },
+};
+const PARADE_DAY = {
+  // Sets off with a skip, looks around, and runs home smiling.
+  ...PARADE_SOUND,
+  chords: [
+    C_MAJOR, G_OVER_B, A_MINOR, F_MAJOR_7,
+    C_OVER_E, F_MAJOR_7, D_MINOR_7, G_MAJOR,
+    F_MAJOR_7, G_MAJOR, C_MAJOR, C_MAJOR,
+  ],
+  shape: [76, 74, 76, 77, 79, 81, 77, 79, 81, 83, 84, 84],
+  loudness: [0.75, 0.75, 0.8, 0.8, 0.85, 0.9, 0.85, 0.9, 1, 1, 1, 0.85],
+  rhythms: [
+    [0, 3, 4, 6], [0, 2, 4], [0, 3, 4, 6], [0, 4],
+    [0, 3, 4, 6], [0, 2, 4], [0, 2, 3, 4, 6], [0, 4, 6],
+    [0, 3, 4, 6], [0, 2, 4, 6], [0, 3, 6], [0],
+  ],
+  voice: [6, 7, 8, 9, 10, 11],
+  cello: [8, 9, 10],
+  patterns: [
+    [null, 2, 3, null, 1, 2, 4, 3],
+    [null, 3, 2, 4, null, 3, 2, 1],
+  ],
+  bassSteps: [0, 3, 4],
+  stepTime: 0.24,
+  range: [72, 84],
+  backingVolume: 0.13,
+  stringVolume: 0.012,
+  brightness: 4200,
+};
+const PARADE_NIGHT = {
+  // The same adventure by starlight: slower, softer and still smiling.
+  ...PARADE_SOUND,
+  chords: [
+    F_MAJOR_7, G_MAJOR, C_OVER_E, A_MINOR,
+    F_MAJOR_7, G_MAJOR, E_MINOR_7, A_MINOR,
+    D_MINOR_7, G_MAJOR, C_MAJOR, C_MAJOR,
+  ],
+  shape: [72, 74, 76, 76, 77, 79, 79, 76, 77, 79, 79, 76],
+  loudness: [0.7, 0.7, 0.75, 0.75, 0.8, 0.85, 0.85, 0.85, 0.95, 1, 0.9, 0.75],
+  rhythms: [
+    [0, 3, 4], [0, 4], [0, 3, 4, 6], [0],
+    [0, 3, 4], [0, 4], [0, 2, 4], [0, 4],
+    [0, 3, 4, 6], [0, 2, 4], [0, 3, 6], [0],
+  ],
+  voice: [6, 7, 8, 9, 10, 11],
+  cello: [8, 9],
+  patterns: [
+    [0, null, 2, 3, null, 4, 3, null],
+    [0, 2, null, 3, 4, null, 3, 2],
+  ],
+  bassSteps: [0, 4],
+  stepTime: 0.28,
+  range: [71, 83],
+  backingVolume: 0.11,
+  stringVolume: 0.016,
+  brightness: 3200,
+};
+
+const SKY_SOUND = {
+  bassSteps: [0, 4],
+  bassLength: 2.2,
+  backing: { tones: SOFT_PIANO, length: 1.4 },
+  leadBehind: { tones: MUSIC_BOX, length: 1.4 },
+};
+const SKY_DAY = {
+  // The first half drifts up from the grass. The second half is the view from above.
+  ...SKY_SOUND,
+  chords: [
+    C_MAJOR, G_OVER_B, A_MINOR, E_MINOR_7, F_MAJOR_7, C_OVER_E, D_MINOR_7, G_MAJOR,
+    F_MAJOR_7, G_MAJOR, E_MAJOR, A_MINOR, D_MINOR_7, G_MAJOR, C_MAJOR, C_MAJOR,
+  ],
+  shape: [72, 74, 76, 76, 77, 79, 77, 74, 81, 83, 83, 84, 81, 79, 79, 76],
+  loudness: [0.6, 0.62, 0.66, 0.7, 0.74, 0.78, 0.84, 0.9, 1, 1, 1, 1, 0.95, 0.9, 0.8, 0.65],
+  rhythms: [
+    [0, 3, 4], [0, 4], [0, 3, 4], [0], [0, 3, 4], [0, 4], [0, 2, 4, 6], [0, 4, 6],
+    [0, 3, 4], [0, 4], [0, 3, 4, 6], [0], [0, 2, 4, 6], [0, 3, 4], [0, 4], [0],
+  ],
+  voice: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+  cello: [4, 5, 8, 9, 10, 11, 12, 13],
+  patterns: [
+    [0, 2, 3, 4, 3, 2, 3, 1],
+    [0, 1, 2, 3, 4, 3, 2, 3],
+  ],
+  lead: { tones: FULL_PIANO, length: 2.8 },
+  stepTime: 0.25,
+  range: [71, 84],
+  backingVolume: 0.085,
+  stringVolume: 0.024,
+  brightness: 3400,
+};
+const SKY_NIGHT = {
+  // Floating between the stars: a music box leads, and the voices answer.
+  ...SKY_SOUND,
+  chords: [
+    F_MAJOR_7, C_OVER_E, D_MINOR_7, A_MINOR, F_MAJOR_7, C_OVER_E, G_MAJOR, E_MAJOR,
+    A_MINOR, E_MINOR_7, F_MAJOR_7, C_OVER_E, D_MINOR_7, G_MAJOR, C_MAJOR, C_MAJOR,
+  ],
+  shape: [72, 72, 74, 76, 77, 76, 74, 76, 81, 79, 81, 79, 77, 79, 76, 72],
+  loudness: [0.6, 0.6, 0.64, 0.66, 0.7, 0.74, 0.8, 0.88, 1, 1, 1, 0.95, 0.9, 0.85, 0.75, 0.62],
+  rhythms: [
+    [0, 4], [0], [0, 3, 4], [0], [0, 4], [0, 4], [0, 3, 4], [0],
+    [0, 3, 4], [0, 4], [0, 2, 4], [0, 4], [0, 3, 4], [0, 4], [0, 4], [0],
+  ],
+  voice: [7, 8, 9, 10, 11, 12, 13, 14, 15],
+  cello: [8, 9, 10, 11],
+  patterns: [
+    [0, null, 2, 3, 4, null, 3, 2],
+    [0, 2, null, 4, 3, 2, null, 3],
+  ],
+  lead: { tones: MUSIC_BOX, length: 2.4 },
+  stepTime: 0.29,
+  range: [69, 83],
+  backingVolume: 0.08,
+  stringVolume: 0.026,
+  brightness: 2600,
+};
+
+/** The songs to choose from. Links hold the position in this list, so only add to the end. */
+const SONGS = [
+  { name: 'Petal Waltz', day: WALTZ_DAY, night: WALTZ_NIGHT },
+  { name: 'Sprout Parade', day: PARADE_DAY, night: PARADE_NIGHT },
+  { name: 'Dandelion Sky', day: SKY_DAY, night: SKY_NIGHT },
+];
 
 const music = {
   on: false,
@@ -90,11 +237,11 @@ const music = {
   voiceBus: null, // gives the voice its "ooh" sound
   vibrato: null, // the slow wobble of a singing voice
   filter: null, // makes the sound brighter or softer
-  tune: DAY_TUNE,
+  tune: WALTZ_DAY,
   step: 0, // which beat comes next
   next: 0, // when it should play
   timer: 0,
-  melodyNote: DAY_TUNE.shape[0], // the last note of the melody, so the next one can stay close
+  melodyNote: WALTZ_DAY.shape[0], // the last note of the melody, so the next one can stay close
   melodyCount: 0, // how many notes the melody has played
 
   /** The pitch of a piano key. */
@@ -211,8 +358,8 @@ const music = {
     return buffer;
   },
 
-  /** One soft piano note: pure tones that fade away, the high ones first. */
-  piano(hz, at, volume, length, tones = FULL_PIANO) {
+  /** One note that is struck, like a piano or a marimba: pure tones that fade away, the high ones first. */
+  strike(hz, at, volume, length, tones = FULL_PIANO) {
     const x = this.ctx;
     for (const [multiple, level] of tones) {
       const o = x.createOscillator();
@@ -270,21 +417,20 @@ const music = {
     return this.melodyNote;
   },
 
-  /** Changes to the day or night tune when the sky has changed. Called between bars. */
+  /** Changes the tune when the sky or the chosen song has changed. Called between bars. */
   chooseTune(at) {
     if (isExporting) return; // a picture or film is borrowing the sky
-    const tune = nightGoal > 0.5 ? NIGHT_TUNE : DAY_TUNE;
+    const tune = SONGS[songIndex][nightGoal > 0.5 ? 'night' : 'day'];
     if (tune === this.tune) return;
     this.tune = tune;
     this.step = 0;
     this.filter.frequency.setTargetAtTime(tune.brightness, at, 0.5);
   },
 
-  /** Plays the bass and strings that hold for a whole bar. */
+  /** Plays the strings that hold for a whole bar. */
   startBar(chord, at, volume) {
     const { stepTime, stringVolume } = this.tune;
-    const length = stepTime * STEPS_PER_BAR;
-    this.piano(this.hz(chord.bass), at, 0.13 * volume, 4);
+    const length = stepTime * this.tune.patterns[0].length;
     this.strings(this.hz(chord.bass), at, stringVolume * 1.3 * volume, 0.9, length);
     chord.notes.slice(1, 4).forEach((key) => {
       this.strings(this.hz(key), at, stringVolume * volume, 0.9, length);
@@ -295,15 +441,17 @@ const music = {
   loop() {
     while (this.next < this.ctx.currentTime + 0.6) {
       const at = this.next;
-      if (this.step % STEPS_PER_BAR === 0) {
+      if (this.step % this.tune.patterns[0].length === 0) {
         this.chooseTune(at);
       }
-      const { chords, shape, loudness, rhythms, voice, cello, patterns, stepTime, pianoVolume } = this.tune;
-      const stepInBar = this.step % STEPS_PER_BAR;
-      const bar = Math.floor(this.step / STEPS_PER_BAR) % chords.length;
+      const { chords, shape, loudness, rhythms, voice, cello, patterns, stepTime } = this.tune;
+      const { bassSteps, bassLength, backing, backingVolume, lead, leadBehind } = this.tune;
+      const stepsPerBar = patterns[0].length;
+      const stepInBar = this.step % stepsPerBar;
+      const bar = Math.floor(this.step / stepsPerBar) % chords.length;
       const chord = chords[bar];
       const volume = loudness[bar];
-      const pianoNote = patterns[bar % patterns.length][stepInBar];
+      const backingNote = patterns[bar % patterns.length][stepInBar];
       this.step++;
       if (stepInBar === 0) {
         this.startBar(chord, at, volume);
@@ -312,17 +460,21 @@ const music = {
           this.melodyCount = 0;
         }
       }
-      if (pianoNote !== null) {
-        this.piano(this.hz(chord.notes[pianoNote]), at, pianoVolume * volume, 1.8, SOFT_PIANO);
+      if (bassSteps.includes(stepInBar)) {
+        this.strike(this.hz(chord.bass), at, 0.13 * volume, bassLength);
+      }
+      if (backingNote !== null) {
+        this.strike(this.hz(chord.notes[backingNote]), at, backingVolume * volume, backing.length, backing.tones);
       }
       if (flowers.length && rhythms[bar].includes(stepInBar)) {
         const lastKey = this.melodyNote;
         const key = this.nextMelodyNote(chord, shape[bar]);
-        const nextStep = rhythms[bar].find((step) => step > stepInBar) ?? STEPS_PER_BAR;
+        const nextStep = rhythms[bar].find((step) => step > stepInBar) ?? stepsPerBar;
         const length = (nextStep - stepInBar) * stepTime;
         const isSung = voice.includes(bar);
-        // The piano steps back when the voice takes over the melody.
-        this.piano(this.hz(key), at, (isSung ? 0.12 : 0.22) * volume, isSung ? 2 : 3.5, isSung ? SOFT_PIANO : FULL_PIANO);
+        // The instrument steps back when the voice takes over the melody.
+        const { tones, length: fade } = isSung ? leadBehind : lead;
+        this.strike(this.hz(key), at, (isSung ? 0.12 : 0.22) * volume, fade, tones);
         if (isSung) {
           this.sing(this.hz(key), this.hz(lastKey), at, 0.12 * volume, length);
         }
@@ -352,7 +504,7 @@ const music = {
   /** The note played when a flower is tapped. These five notes blend with every chord. */
   pluck(n) {
     if (this.on) {
-      this.piano(this.hz([69, 71, 74, 76, 81][n % 5]), this.ctx.currentTime, 0.16, 2.2);
+      this.strike(this.hz([69, 71, 74, 76, 81][n % 5]), this.ctx.currentTime, 0.16, 2.2);
     }
   },
 };
