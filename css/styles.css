@@ -25,6 +25,7 @@ body {
     system-ui,
     sans-serif;
   overflow: hidden;
+  touch-action: manipulation; /* no zooming by accident when tapping twice */
 }
 
 canvas {
@@ -32,7 +33,7 @@ canvas {
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  touch-action: pinch-zoom; /* swipes make wind, but two fingers can always zoom in and out */
   cursor: grab;
 }
 
@@ -316,6 +317,7 @@ form,
 form {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end; /* keeps the boxes level when a label needs two lines */
   gap: 8px;
 }
 
@@ -518,6 +520,13 @@ header {
   }
   #hint {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .bar button {
+    padding: 0 2px;
+    font-size: 13px;
   }
 }
 

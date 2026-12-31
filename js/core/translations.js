@@ -6,7 +6,7 @@
 const MALAY = {
   'Tap a flower, swipe for wind, pull the sun down.': 'Sentuh bunga, leret untuk angin, tarik matahari.',
   'Tap a flower, swipe for wind.': 'Sentuh bunga, leret untuk angin.',
-  'A name or word': 'Nama atau perkataan',
+  'A name or word': 'Nama atau kata',
   'A line underneath': 'Ayat di bawahnya',
   Shuffle: 'Rombak',
   Reset: 'Set semula',
