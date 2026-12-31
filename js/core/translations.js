@@ -28,6 +28,8 @@ const MALAY = {
   'Save HD video': 'Simpan video HD',
   'Save GIF': 'Simpan GIF',
   'See what they will see': 'Lihat apa mereka akan lihat',
+  'Like it?': 'Suka tak?',
+  'Buy me a coffee ☕': 'Belanja saya kopi ☕',
   'Someone grew this for you': 'Seseorang menanam ini untuk kamu',
   'Seeds for': 'Benih untuk',
   'Tap to open': 'Sentuh untuk buka',
