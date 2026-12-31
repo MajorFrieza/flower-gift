@@ -5,7 +5,7 @@
  * New links start with #h. Five lines of text are joined, empty lines at the end
  * are dropped, and the rest is written in base 64:
  *   1. the name
- *   2. flags: n = night, d = sunset with glowing flowers, m = music, b = Bahasa Melayu,
+ *   2. flags: n = night, d = sunset with glowing flowers, b = Bahasa Melayu,
  *      s = the message is the one the page suggests, so it is left out
  *   3. the message
  *   4. background, occasion, then the style of each letter
@@ -13,6 +13,9 @@
  *
  * Older links start with #f (base 32) or #g (hexadecimal). They hold the name,
  * message, flowers, look and flags, in that order.
+ *
+ * Some links also have the flag m, for music. It is ignored now, because every gift
+ * plays music when it is opened.
  *
  * Links people have already shared depend on these formats, so do not change them.
  */
@@ -77,7 +80,6 @@ function encodeGarden() {
   let flags = '';
   if (nightGoal > 0.5) flags += 'n';
   else if (hasGlowingFlower()) flags += 'd';
-  if (music.on) flags += 'm';
   if (language === 'ms') flags += 'b';
 
   const isSuggested = gardenNote === suggestedNoteFor(occasionIndex, language);
@@ -122,7 +124,6 @@ function decodeGarden(hash) {
       styles: [...look.slice(2, 16)].map((style) => (STYLES[style] ? +style : 0)),
       isNight: flags.includes('n'),
       isSunset: flags.includes('d'),
-      hasMusic: flags.includes('m'),
       language: linkLanguage,
     };
   } catch {
@@ -148,5 +149,5 @@ function openLinkedGarden() {
   setGiftMode(true);
   setGarden(garden.name, garden.message);
   syncNightWithGlow();
-  sealGift(garden.isNight || (!garden.isSunset && hasGlowingFlower()), garden.hasMusic);
+  sealGift(garden.isNight || (!garden.isSunset && hasGlowingFlower()));
 }

@@ -16,7 +16,7 @@ let letterStyles = []; // one style for each letter, see STYLES in flowers.js
 let backgroundIndex = 0; // see BACKGROUNDS
 let occasionIndex = 0; // see OCCASIONS
 let selectedLetter = -1; // letter being edited in the flower picker, -1 means all
-let sealedGift = null; // { dark, song } while a seed packet waits to be opened
+let sealedGift = null; // { dark } while a seed packet waits to be opened
 
 /* ---------- where things are drawn ---------- */
 let targetCanvas = canvas; // swapped for a hidden canvas while exporting

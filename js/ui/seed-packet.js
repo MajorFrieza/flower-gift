@@ -4,8 +4,8 @@
  */
 
 /** Shows the packet, with a small picture of up to three of the flowers on it. */
-function sealGift(isNight, hasMusic) {
-  sealedGift = { dark: isNight, song: hasMusic };
+function sealGift(isNight) {
+  sealedGift = { dark: isNight };
   setNight(isNight ? 1 : 0);
   nightGoal = nightAmount = isNight ? 0.5 : 0;
   document.body.classList.add('sealed');
@@ -51,7 +51,7 @@ function sealGift(isNight, hasMusic) {
 
 $('packet').onclick = () => {
   if (!sealedGift) return;
-  const { dark, song } = sealedGift;
+  const { dark } = sealedGift;
   const box = $('packet').getBoundingClientRect();
   $('seal').classList.add('open');
   document.body.classList.remove('sealed');
@@ -74,10 +74,9 @@ $('packet').onclick = () => {
     }
   }
   setNight(dark ? 1 : 0);
-  // After the sky is set, so a night gift starts with the night tune.
-  if (song) {
-    music.set(true);
-  }
+  // Browsers only allow sound after a tap, so the music starts here. The sky is
+  // already set, so a night gift starts with the night tune.
+  music.set(true);
   setTimeout(() => ($('seal').hidden = true), 1500);
 };
 
@@ -85,5 +84,5 @@ $('packet').onclick = () => {
 $('peek').onclick = () => {
   $('card').close();
   setGiftMode(true);
-  sealGift(nightGoal > 0.5, music.on);
+  sealGift(nightGoal > 0.5);
 };
