@@ -78,6 +78,7 @@ index.html          the page
 css/styles.css      all styles
 js/
   core/             helpers, shared state, translations
+    pack-text.js      squeezes names and messages into short links
   scene/            what is in the garden and how it is drawn
     flowers.js        12 flowers, 6 colours, 4 styles
     backgrounds.js    6 backgrounds
@@ -99,7 +100,7 @@ The scripts load in order at the bottom of `index.html`, and each one starts wit
 ## Technical decisions
 
 - **The link is the database.** The name, message and choices are packed into the part of the link after `#`, which browsers never send to the server. Gardens stay private to whoever has the link, and there is nothing to store or maintain. The trade-off is that a long message makes a longer link.
-- **Shorter links without breaking old ones.** Gardens used to be written in base 32 with the message always included. The newer format uses base 64 and leaves out suggested messages, so a simple garden went from 115 characters to 54. Each format starts with its own letter, so every link already shared still opens.
+- **Shorter links without breaking old ones.** Common letters and words, in English and Malay, take fewer bits than rare ones, and suggested messages are left out. A simple garden went from 115 characters to 51, and one with a theme, a message and 12 hand-picked flowers from 164 to 103. Each format starts with its own letter, so every link already shared still opens.
 - **Music without audio files.** Piano, strings, a cello and a wordless voice are all made from simple waves with the Web Audio API. Each letter helps choose the next note from the chord that is playing, within a small step of the last one, so every name gets its own melody and still sounds in tune.
 - **Sound that starts at the right moment.** Browsers block sound until someone touches the page. Opening the seed packet is that touch, so the music begins as the flowers start to grow.
 - **The same input gives the same garden.** Positions and shapes come from repeatable random numbers, so the person opening a gift sees the garden that was made for them.

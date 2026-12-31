@@ -2,37 +2,38 @@
  * Turns a garden into a link and back. There is no server: the part of the link
  * after # holds everything.
  *
- * New links start with #h. Five lines of text are joined, empty lines at the end
- * are dropped, and the rest is written in base 64:
- *   1. the name
- *   2. flags: n = night, d = sunset with glowing flowers, b = Bahasa Melayu,
- *      s = the message is the one the page suggests, so it is left out
- *   3. the message
- *   4. background, occasion, then the style of each letter
- *   5. flowers chosen by hand, two characters each (species, colour) or "--"
+ * New links start with #j. The garden is written as bits, and every 6 bits become
+ * one character:
+ *   night, sunset with glowing flowers, Bahasa Melayu    1 bit each
+ *   the name                                             see pack-text.js
+ *   is it the message the page suggests?                 1 bit, and the message if not
+ *   is there a theme or a style?                         1 bit, and if so:
+ *     background and occasion                            4 bits each
+ *     styles                                             a list with 2 bits for each letter
+ *   flowers chosen by hand                               a list with 4 bits for the flower and 3 for the colour
+ * A list starts with its length, in 4 bits.
  *
- * Older links start with #f (base 32) or #g (hexadecimal). They hold the name,
- * message, flowers, look and flags, in that order.
- *
- * Some links also have the flag m, for music. It is ignored now, because every gift
- * plays music when it is opened.
+ * Older links start with #h (base 64), #f (base 32) or #g (hexadecimal) and hold lines
+ * of text. In #h the lines are the name, flags, message, look and flowers. In #f and #g
+ * they are the name, message, flowers, look and flags. The flags are n = night,
+ * d = sunset with glowing flowers, b = Bahasa Melayu, s = suggested message, and
+ * m = music, which is ignored now because every gift plays music when it is opened.
  *
  * Links people have already shared depend on these formats, so do not change them.
  */
 
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const NOT_CHOSEN = 127; // a letter without a flower chosen by hand
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
 
-/** Writes text as base 64, using only characters that are safe in a link. */
-function toBase64(text) {
-  const encode = (value) =>
-    btoa(String.fromCharCode(...new TextEncoder().encode(value)))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-  const code = encode(text);
-  // Chat apps may leave a last - or _ out of the link. A space at the end avoids that.
-  return /[-_]$/.test(code) ? encode(text + ' ') : code;
+/** Writes a string of 0s and 1s with characters that are safe in a link. */
+function bitsToCode(bits) {
+  const code = bits.replace(/.{1,6}/g, (six) => BASE64[parseInt(six.padEnd(6, '0'), 2)]);
+  // Chat apps may leave a last - or _ out of the link. Extra zeros at the end are ignored.
+  return /[-_]$/.test(code) ? code + 'A' : code;
 }
+
+const codeToBits = (code) => [...code].map((character) => toBits(BASE64.indexOf(character), 6)).join('');
 
 function fromBase64(code) {
   const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
@@ -65,36 +66,84 @@ function suggestedNoteFor(occasion, linkLanguage) {
 
 /** Packs the current garden into the text that goes after # in the link. */
 function encodeGarden() {
-  const picks = flowers
-    .map((flower, i) => (letterPicks[i] ? flower.species.toString(36) + flower.colour : '--'))
-    .join('')
-    .replace(/-+$/, '');
+  const bit = (isOn) => (isOn ? '1' : '0');
+  const list = (items, write) => toBits(items.length, 4) + items.map(write).join('');
+  const isNight = nightGoal > 0.5;
+  const isSuggested = gardenNote === suggestedNoteFor(occasionIndex, language);
 
-  let look = '';
-  if (backgroundIndex || occasionIndex || flowers.some((flower) => flower.style)) {
-    const styles = flowers.map((flower) => flower.style);
-    const allSame = styles.every((style) => style === styles[0]);
-    look = `${backgroundIndex}${occasionIndex}${allSame ? styles[0] || '' : styles.join('')}`;
+  let bits = bit(isNight) + bit(!isNight && hasGlowingFlower()) + bit(language === 'ms');
+  bits += packText(gardenName);
+  bits += bit(isSuggested) + (isSuggested ? '' : packText(gardenNote));
+
+  let styles = flowers.map((flower) => flower.style || 0);
+  if (styles.every((style) => style === styles[0])) {
+    styles = styles[0] ? [styles[0]] : [];
+  }
+  const hasLook = Boolean(backgroundIndex || occasionIndex || styles.length);
+  bits += bit(hasLook);
+  if (hasLook) {
+    bits += toBits(backgroundIndex, 4) + toBits(occasionIndex, 4) + list(styles, (style) => toBits(style, 2));
   }
 
-  let flags = '';
-  if (nightGoal > 0.5) flags += 'n';
-  else if (hasGlowingFlower()) flags += 'd';
-  if (language === 'ms') flags += 'b';
+  const picks = flowers.map((flower, i) =>
+    letterPicks[i] ? flower.species * 8 + flower.colour : NOT_CHOSEN,
+  );
+  while (picks.at(-1) === NOT_CHOSEN) picks.pop();
+  bits += list(picks, (pick) => toBits(pick, 7));
 
-  const isSuggested = gardenNote === suggestedNoteFor(occasionIndex, language);
-  if (isSuggested) flags += 's';
+  return 'j' + bitsToCode(bits);
+}
 
-  const message = isSuggested ? '' : gardenNote;
-  return 'h' + toBase64([gardenName, flags, message, look, picks].join('\n').trimEnd());
+/** Reads a link that starts with #j. */
+function decodePackedGarden(code) {
+  const read = createBitReader(codeToBits(code));
+  const list = (readItem) => Array.from({ length: read.number(4) }, readItem);
+  const isNight = read.number(1) === 1;
+  const isSunset = read.number(1) === 1;
+  const linkLanguage = read.number(1) ? 'ms' : 'en';
+  const name = read.text();
+  const note = read.number(1) ? null : read.text(); // null means the suggested message
+
+  let background = 0;
+  let occasion = 0;
+  let styles = [];
+  if (read.number(1)) {
+    background = read.number(4);
+    occasion = read.number(4);
+    styles = list(() => read.number(2));
+  }
+  background = BACKGROUNDS[background] ? background : 0;
+  occasion = OCCASIONS[occasion] ? occasion : 0;
+
+  const picks = list(() => {
+    const pick = read.number(7);
+    const species = pick >> 3;
+    const colour = pick & 7;
+    return species < FLOWER_NAMES.length && colour < COLOURS.length ? [species, colour] : null;
+  });
+  return {
+    name: name.slice(0, 14),
+    message: note === null ? suggestedNoteFor(occasion, linkLanguage) : note.slice(0, 90),
+    picks,
+    background,
+    occasion,
+    styles,
+    isNight,
+    isSunset,
+    language: linkLanguage,
+  };
 }
 
 /** Reads the # part of a link. Returns null when it does not hold a garden. */
 function decodeGarden(hash) {
   try {
+    if (/^#j[\w-]+$/.test(hash)) {
+      return decodePackedGarden(hash.slice(2));
+    }
+
     let bytes;
-    const isNew = /^#h[\w-]+$/.test(hash);
-    if (isNew) {
+    const isBase64 = /^#h[\w-]+$/.test(hash);
+    if (isBase64) {
       bytes = fromBase64(hash.slice(2));
     } else if (/^#g([0-9a-f]{2})+$/.test(hash)) {
       bytes = fromHex(hash.slice(2)); // older links
@@ -106,7 +155,7 @@ function decodeGarden(hash) {
 
     const text = new TextDecoder().decode(Uint8Array.from(bytes));
     const lines = text.trimEnd().split('\n');
-    const [name, message = '', picks = '', look = '', flags = ''] = isNew
+    const [name, message = '', picks = '', look = '', flags = ''] = isBase64
       ? [lines[0], lines[2], lines[4], lines[3], lines[1]]
       : lines;
     const occasion = OCCASIONS[look[1]] ? +look[1] : 0;
