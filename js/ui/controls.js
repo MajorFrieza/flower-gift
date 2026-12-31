@@ -13,12 +13,17 @@ function setGarden(newName, newNote) {
   }
 }
 
-/** Someone opening a gift sees one button, "Make your own", instead of the editing tools. */
+/**
+ * Someone opening a gift sees only the garden. A hint appears for a moment, and then
+ * a small "Make your own" button. The timing is in styles.css, under "Opened gift".
+ */
 function setGiftMode(isGift) {
-  for (const id of ['form', 'pick', 'theme', 'share']) {
+  document.body.classList.toggle('gift', isGift);
+  for (const id of ['form', 'night', 'again', 'pick', 'theme', 'share', 'lang']) {
     $(id).hidden = isGift;
   }
   $('own').hidden = !isGift;
+  setText('hint', isGift ? 'Tap a flower, swipe for wind.' : 'Tap a flower, swipe for wind, pull the sun down.');
   if (isGift) {
     $('tray').hidden = true;
     $('look').hidden = true;

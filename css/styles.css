@@ -513,6 +513,64 @@ header {
   }
 }
 
+/* ---------- Opened gift: only the garden, then a hint, then one small button ---------- */
+body.gift:not(.sealed) #hint {
+  animation: show-briefly 5s 10s both;
+}
+
+body.gift:not(.sealed) #own {
+  animation: appear 1.5s 15s both;
+}
+
+body.gift .bar {
+  width: auto;
+  pointer-events: none;
+}
+
+body.gift #own {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: var(--cream);
+  background: color-mix(in srgb, var(--panel) 50%, transparent);
+  border-color: #fff3dc40;
+  pointer-events: auto;
+}
+
+body.gift #tune {
+  color: var(--cream);
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  opacity: 0.6;
+}
+
+body.gift #own:hover,
+body.gift #tune:hover,
+body.gift #tune:focus-visible {
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  opacity: 1;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes show-briefly {
+  0%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  20%,
+  80% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 /* ---------- Share window ---------- */
 dialog {
   width: min(720px, calc(100vw - 24px));
