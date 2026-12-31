@@ -1,7 +1,7 @@
 /*
- * Cinematic fantasy music made from the name: a slow piano, warm strings and the
- * echo of a large hall. Each letter helps pick the notes of the melody, which
- * climbs to a high point, where a cello joins in, and settles before it repeats.
+ * A bittersweet waltz made from the name. A slow piano starts alone, a soft voice
+ * without words joins in, and strings and a cello lift the melody to its high point
+ * before it settles and repeats. Each letter helps pick the notes of the melody.
  */
 
 // Notes are numbered like piano keys: 60 is middle C, and 12 more is an octave up.
@@ -12,57 +12,69 @@ const E_MINOR_7 = { bass: 40, notes: [52, 55, 59, 62, 64] };
 const D_MINOR_7 = { bass: 38, notes: [50, 57, 60, 62, 65] };
 const A_MINOR = { bass: 45, notes: [52, 57, 60, 64, 69] };
 const C_MAJOR = { bass: 48, notes: [52, 55, 60, 64, 67] };
+const E_MAJOR = { bass: 40, notes: [52, 56, 59, 64, 68] }; // pulls back towards A minor
 const C_OVER_E = { ...C_MAJOR, bass: 40 };
 
-const STEPS_PER_BAR = 8;
+const STEPS_PER_BAR = 6; // three beats of two steps each: a waltz
 const BIGGEST_STEP = 5; // how far the melody may move at once
 const HALL_SECONDS = 2; // how long the echo of the hall lasts
 
 /*
- * Every list of eight has one entry for each bar. The tune repeats after the last bar.
+ * Every list of twelve has one entry for each bar. The tune repeats after the last bar.
  *
  * chords      the harmony
  * shape       the height the melody aims for
  * loudness    how the music swells and fades
  * rhythms     the steps where melody notes play
- * cello       the bars where a cello plays along with the melody
+ * voice       the bars where a voice sings the melody
+ * cello       the bars where a cello plays the melody too, one octave lower
  * patterns    two piano patterns that take turns: which chord note plays on each step, or null for silence
  * stepTime    seconds for each step
  * range       lowest and highest melody note
  * brightness  higher lets more sparkle through
  */
 const DAY_TUNE = {
-  // Hopeful, like setting off on a journey with friends.
-  chords: [F_MAJOR_7, G_MAJOR, C_OVER_E, A_MINOR, F_MAJOR_7, G_MAJOR, C_MAJOR, C_MAJOR],
-  shape: [72, 74, 76, 76, 77, 79, 76, 72],
-  loudness: [0.65, 0.7, 0.8, 0.85, 1, 1, 0.85, 0.7],
-  rhythms: [[0, 3, 4], [0, 4], [0, 3, 4], [0, 4, 6], [0, 2, 4, 6], [0, 3, 4], [0, 4], [0]],
-  cello: [4, 5, 6],
-  patterns: [
-    [0, 1, 2, 3, 4, 3, 2, 1],
-    [0, 2, 3, 4, 3, 2, 1, 2],
+  // Bittersweet at first, then it opens up and comes home to C major.
+  chords: [
+    A_MINOR, F_MAJOR_7, C_OVER_E, G_MAJOR,
+    F_MAJOR_7, C_OVER_E, D_MINOR_7, E_MINOR_7,
+    F_MAJOR_7, G_MAJOR, C_MAJOR, C_MAJOR,
   ],
-  stepTime: 0.35,
-  range: [69, 81],
-  pianoVolume: 0.09,
-  stringVolume: 0.022,
-  brightness: 3000,
+  shape: [69, 72, 72, 71, 72, 76, 74, 74, 77, 79, 76, 72],
+  loudness: [0.6, 0.65, 0.7, 0.7, 0.75, 0.8, 0.85, 0.9, 1, 1, 0.85, 0.65],
+  rhythms: [[0, 4], [0, 4], [0, 2, 4], [0], [0, 4], [0, 4], [0, 2, 4], [0, 4], [0, 2, 4], [0, 3, 4], [0, 4], [0]],
+  voice: [4, 5, 6, 7, 8, 9, 10, 11],
+  cello: [8, 9, 10],
+  patterns: [
+    [0, 1, 2, 3, 2, 1],
+    [0, 2, 3, 4, 3, 2],
+  ],
+  stepTime: 0.32,
+  range: [67, 79],
+  pianoVolume: 0.085,
+  stringVolume: 0.02,
+  brightness: 2800,
 };
 const NIGHT_TUNE = {
-  // Solemn and tender, with the strings closer than the piano.
-  chords: [A_MINOR, F_MAJOR_7, C_MAJOR, G_OVER_B, A_MINOR, F_MAJOR_7, D_MINOR_7, E_MINOR_7],
-  shape: [69, 72, 72, 74, 76, 77, 74, 71],
-  loudness: [0.6, 0.7, 0.75, 0.85, 1, 1, 0.8, 0.65],
-  rhythms: [[0, 4], [0, 4], [0, 3, 4], [0], [0, 4, 6], [0, 3, 4], [0, 4], [0]],
-  cello: [3, 4, 5, 6],
-  patterns: [
-    [0, 2, 3, null, 4, null, 3, 2],
-    [0, 1, 3, null, 4, null, 2, null],
+  // Lonelier and slower, with an aching E major at the end of the first and last lines.
+  chords: [
+    A_MINOR, F_MAJOR_7, D_MINOR_7, E_MAJOR,
+    A_MINOR, C_MAJOR, G_OVER_B, D_MINOR_7,
+    F_MAJOR_7, C_OVER_E, D_MINOR_7, E_MAJOR,
   ],
-  stepTime: 0.43,
+  shape: [69, 69, 72, 71, 72, 76, 74, 74, 77, 76, 74, 71],
+  loudness: [0.6, 0.6, 0.65, 0.65, 0.75, 0.8, 0.85, 0.9, 1, 1, 0.8, 0.65],
+  rhythms: [[0, 4], [0], [0, 4], [0], [0, 4], [0, 4], [0], [0, 4], [0, 2, 4], [0, 4], [0, 4], [0]],
+  voice: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  cello: [7, 8, 9],
+  patterns: [
+    [0, null, 2, null, 3, null],
+    [0, null, 2, 3, 2, null],
+  ],
+  stepTime: 0.38,
   range: [67, 79],
-  pianoVolume: 0.075,
-  stringVolume: 0.028,
+  pianoVolume: 0.08,
+  stringVolume: 0.024,
   brightness: 2000,
 };
 
@@ -75,6 +87,8 @@ const music = {
   ctx: null,
   bus: null, // every sound goes through here
   stringBus: null, // strings are softened first
+  voiceBus: null, // gives the voice its "ooh" sound
+  vibrato: null, // the slow wobble of a singing voice
   filter: null, // makes the sound brighter or softer
   tune: DAY_TUNE,
   step: 0, // which beat comes next
@@ -106,6 +120,7 @@ const music = {
       strings.type = 'lowpass';
       strings.frequency.value = 1100;
       strings.connect(this.bus);
+      this.makeVoice();
       this.bus.connect(filter);
       filter.connect(out);
       filter.connect(hall);
@@ -115,6 +130,66 @@ const music = {
     }
     this.ctx.resume();
     return true;
+  },
+
+  /** A mouth shaped for "ooh" lets two bands of sound through more than the rest. */
+  makeVoice() {
+    const x = this.ctx;
+    const throat = (this.voiceBus = x.createBiquadFilter());
+    throat.type = 'lowpass';
+    throat.frequency.value = 1300;
+    let last = throat;
+    for (const [frequency, gain] of [
+      [480, 5],
+      [900, 4],
+    ]) {
+      const band = x.createBiquadFilter();
+      band.type = 'peaking';
+      band.frequency.value = frequency;
+      band.Q.value = 1.5;
+      band.gain.value = gain;
+      last.connect(band);
+      last = band;
+    }
+    last.connect(this.bus);
+    this.vibrato = x.createOscillator();
+    this.vibrato.frequency.value = 5.1;
+    this.vibrato.start();
+  },
+
+  /** One sung note. It slides up or down from the note before, and starts to wobble as it is held. */
+  sing(hz, fromHz, at, volume, length) {
+    const x = this.ctx;
+    const g = x.createGain();
+    const wobble = x.createGain();
+    const end = at + length + 0.35;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(volume, at + 0.18);
+    g.gain.setValueAtTime(volume, at + length);
+    g.gain.linearRampToValueAtTime(0, end);
+    wobble.gain.setValueAtTime(0, at + 0.25);
+    wobble.gain.linearRampToValueAtTime(16, at + 0.9);
+    this.vibrato.connect(wobble);
+    g.connect(this.voiceBus);
+    for (const [type, level] of [
+      ['triangle', 1],
+      ['sawtooth', 0.22],
+    ]) {
+      const o = x.createOscillator();
+      const part = x.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(fromHz, at);
+      o.frequency.exponentialRampToValueAtTime(hz, at + 0.11);
+      part.gain.value = level;
+      wobble.connect(o.detune);
+      o.connect(part);
+      part.connect(g);
+      o.start(at);
+      o.stop(end + 0.05);
+      if (type === 'triangle') {
+        o.onended = () => this.vibrato.disconnect(wobble); // let go of the finished note
+      }
+    }
   },
 
   /** The echo of a hall is noise that fades away, a little different in each ear. */
@@ -218,7 +293,7 @@ const music = {
       if (this.step % STEPS_PER_BAR === 0) {
         this.chooseTune(at);
       }
-      const { chords, shape, loudness, rhythms, cello, patterns, stepTime, pianoVolume } = this.tune;
+      const { chords, shape, loudness, rhythms, voice, cello, patterns, stepTime, pianoVolume } = this.tune;
       const stepInBar = this.step % STEPS_PER_BAR;
       const bar = Math.floor(this.step / STEPS_PER_BAR) % chords.length;
       const chord = chords[bar];
@@ -236,11 +311,18 @@ const music = {
         this.piano(this.hz(chord.notes[pianoNote]), at, pianoVolume * volume, 1.8, SOFT_PIANO);
       }
       if (flowers.length && rhythms[bar].includes(stepInBar)) {
+        const lastKey = this.melodyNote;
         const key = this.nextMelodyNote(chord, shape[bar]);
-        this.piano(this.hz(key), at, (stepInBar === 0 ? 0.24 : 0.2) * volume, 3.5);
+        const nextStep = rhythms[bar].find((step) => step > stepInBar) ?? STEPS_PER_BAR;
+        const length = (nextStep - stepInBar) * stepTime;
+        const isSung = voice.includes(bar);
+        // The piano steps back when the voice takes over the melody.
+        this.piano(this.hz(key), at, (isSung ? 0.12 : 0.22) * volume, isSung ? 2 : 3.5, isSung ? SOFT_PIANO : FULL_PIANO);
+        if (isSung) {
+          this.sing(this.hz(key), this.hz(lastKey), at, 0.12 * volume, length);
+        }
         if (cello.includes(bar)) {
-          const nextStep = rhythms[bar].find((step) => step > stepInBar) ?? STEPS_PER_BAR;
-          this.strings(this.hz(key - 12), at, 0.05 * volume, 0.25, (nextStep - stepInBar) * stepTime);
+          this.strings(this.hz(key - 12), at, 0.045 * volume, 0.25, length);
         }
       }
       this.next += stepTime;
@@ -265,7 +347,7 @@ const music = {
   /** The note played when a flower is tapped. These five notes blend with every chord. */
   pluck(n) {
     if (this.on) {
-      this.piano(this.hz([72, 74, 76, 79, 81][n % 5]), this.ctx.currentTime, 0.16, 2.2);
+      this.piano(this.hz([69, 71, 74, 76, 81][n % 5]), this.ctx.currentTime, 0.16, 2.2);
     }
   },
 };
